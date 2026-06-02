@@ -264,58 +264,58 @@ export function DashboardPage() {
       doc.text("HALLAZGOS Y RECOMENDACIONES", 22, currentY + 9);
       currentY += 18;
 
-      const priorityColor: Record<string, number[]> = {
-        "Alta":   C.red,
-        "Media":  C.amber,
-        "Baja":   C.green,
-      };
-      const severityColor: Record<string, number[]> = {
-        "Crítica": C.red,
-        "Alta":    [217, 119, 6],
-        "Media":   C.amber,
-        "Baja":    C.green,
-      };
+    const priorityColor: Record<string, [number, number, number]> = {
+      "Alta":   C.red,
+      "Media":  C.amber,
+      "Baja":   C.green,
+    };
+    const severityColor: Record<string, [number, number, number]> = {
+      "Crítica": C.red,
+      "Alta":    [217, 119, 6],
+      "Media":   C.amber,
+      "Baja":    C.green,
+    };
 
-      autoTable(doc, {
-        startY: currentY,
-        head: [["#", "Problema Detectado", "Severidad", "Prioridad", "Recomendación"]],
-        body: details.findings.map((f: Finding, idx: number) => [
-          `${idx + 1}`,
-          f.problem,
-          f.severity || "—",
-          f.priority,
-          f.recommendation,
-        ]),
-        theme: "grid",
-        headStyles: {
-          fillColor: C.slate900,
-          textColor: C.white,
-          fontSize: 8,
-          fontStyle: "bold",
-          cellPadding: 5,
-        },
-        styles:       { fontSize: 8, cellPadding: 4, textColor: C.slate900 },
-        columnStyles: {
-          0: { cellWidth: 8,  halign: "center", fontStyle: "bold" },
-          1: { cellWidth: 44 },
-          2: { cellWidth: 24 },
-          3: { cellWidth: 20 },
-          4: { cellWidth: 70 },
-        },
-        didParseCell: (data: any) => {
-          if (data.section === "body" && data.column.index === 3) {
-            const val = data.cell.raw as string;
-            const col = priorityColor[val] || C.slate500;
-            data.cell.styles.textColor = col;
-            data.cell.styles.fontStyle = "bold";
-          }
-          if (data.section === "body" && data.column.index === 2) {
-            const val = data.cell.raw as string;
-            const col = severityColor[val] || C.slate500;
-            data.cell.styles.textColor = col;
-          }
-        },
-      });
+    autoTable(doc, {
+      startY: currentY,
+      head: [["#", "Problema Detectado", "Severidad", "Prioridad", "Recomendación"]],
+      body: details.findings.map((f: Finding, idx: number) => [
+        `${idx + 1}`,
+        f.problem,
+        f.severity || "—",
+        f.priority,
+        f.recommendation,
+      ]),
+      theme: "grid",
+      headStyles: {
+        fillColor: C.slate900,
+        textColor: C.white,
+        fontSize: 8,
+        fontStyle: "bold",
+        cellPadding: 5,
+      },
+      styles:       { fontSize: 8, cellPadding: 4, textColor: C.slate900 },
+      columnStyles: {
+        0: { cellWidth: 8,  halign: "center", fontStyle: "bold" },
+        1: { cellWidth: 44 },
+        2: { cellWidth: 24 },
+        3: { cellWidth: 20 },
+        4: { cellWidth: 70 },
+      },
+      didParseCell: (data) => {
+        if (data.section === "body" && data.column.index === 3) {
+          const val = data.cell.raw as string;
+          const col = priorityColor[val] || C.slate500;
+          data.cell.styles.textColor = col;
+          data.cell.styles.fontStyle = "bold";
+        }
+        if (data.section === "body" && data.column.index === 2) {
+          const val = data.cell.raw as string;
+          const col = severityColor[val] || C.slate500;
+          data.cell.styles.textColor = col;
+        }
+      },
+    });
     }
 
     // ─── 5. CIERRE ───
@@ -568,18 +568,20 @@ export function DashboardPage() {
           
           <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0">
             <div className="relative w-full sm:w-64 group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={18} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={18} aria-hidden="true" />
               <input 
                 type="text" 
                 placeholder="Lupa de Auditoría..." 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm"
+                aria-label="Buscar planes de prueba por nombre de producto"
               />
             </div>
             <Button 
               onClick={handleNewPlan} 
               className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-semibold px-8 py-6 rounded-2xl shadow-lg shadow-primary/20 transition-all flex items-center gap-3 active:scale-95"
+              aria-label="Crear un nuevo plan de prueba de usabilidad"
             >
               <Plus size={20} strokeWidth={2.5} aria-hidden="true" />
               <span className="tracking-wide uppercase">CREAR UN TEST</span>
@@ -597,6 +599,7 @@ export function DashboardPage() {
                 role="tab"
                 aria-selected={activeTab === "executed"}
                 className={`px-5 py-3 rounded-xl text-sm font-bold transition-all flex items-center gap-2 min-w-[220px] justify-center ${activeTab === "executed" ? "bg-white text-primary shadow-md ring-1 ring-primary/10" : "text-slate-500 hover:text-slate-700"}`}
+                aria-label="Ver misiones ya ejecutadas"
               >
                 <TrendingUp size={16} />
                 <span>Misiones ejecutadas</span>
@@ -609,6 +612,7 @@ export function DashboardPage() {
                 role="tab"
                 aria-selected={activeTab === "planned"}
                 className={`px-5 py-3 rounded-xl text-sm font-bold transition-all flex items-center gap-2 min-w-[220px] justify-center ${activeTab === "planned" ? "bg-white text-primary shadow-md ring-1 ring-primary/10" : "text-slate-500 hover:text-slate-700"}`}
+                aria-label="Ver misiones planificadas"
               >
                 <Clock size={16} />
                 <span>Planificadas</span>
@@ -642,19 +646,20 @@ export function DashboardPage() {
             <AlertOctagon className="text-red-600 mb-4" size={48} aria-hidden="true" />
             <h2 className="text-xl font-semibold text-slate-900">Error de Conexión</h2>
             <p className="text-slate-700 font-medium">{error}</p>
-            <Button onClick={fetchMetrics} variant="outline" className="mt-4 border-slate-300">Reintentar</Button>
+            <Button onClick={fetchMetrics} variant="outline" className="mt-4 border-slate-300" aria-label="Reintentar cargar misiones">Reintentar</Button>
           </div>
         ) : displayPlans.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-slate-300 rounded-2xl bg-white">
             <FileBarChart className="text-slate-400 mb-4" size={48} aria-hidden="true" />
             <h2 className="text-lg font-semibold text-slate-900">{searchTerm ? "No se encontraron resultados para la búsqueda" : activeTab === 'executed' ? "No hay misiones ejecutadas aún" : "No tenés misiones planificadas"}</h2>
-            {!searchTerm && activeTab === 'planned' && <Button onClick={handleNewPlan} variant="outline" className="mt-4 border-slate-300 font-semibold">Planificar mi primera misión</Button>}
+            {!searchTerm && activeTab === 'planned' && <Button onClick={handleNewPlan} variant="outline" className="mt-4 border-slate-300 font-semibold" aria-label="Empezar a planificar una misión">Planificar mi primera misión</Button>}
           </div>
         ) : (
           displayPlans.map((m, idx) => (
             <section 
               key={idx} 
               className={`space-y-6 border p-6 rounded-3xl bg-white shadow-sm hover:shadow-md transition-shadow ${activeTab === 'planned' ? 'border-dashed border-slate-300' : 'border-slate-200'}`}
+              aria-label={`Misión del producto ${m.product_name}`}
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 pb-4 gap-4">
                 <div className="text-left">
@@ -674,12 +679,22 @@ export function DashboardPage() {
                 <div className="flex items-center gap-3 mt-2 md:mt-0">
                   {/* Primary action: PDF for executed, Start for planned */}
                   {activeTab === 'executed' ? (
-                    <Button size="sm" onClick={() => generatePDF(m.test_plan_id)} className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 shadow-lg shadow-blue-100">
+                    <Button 
+                      size="sm" 
+                      onClick={() => generatePDF(m.test_plan_id)} 
+                      className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 shadow-lg shadow-blue-100"
+                      aria-label={`Descargar reporte en PDF para ${m.product_name}`}
+                    >
                       <Download size={14} aria-hidden="true" />
                       PDF
                     </Button>
                   ) : (
-                    <Button size="sm" onClick={() => handleEdit(m.test_plan_id, "/registro")} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 shadow-lg shadow-emerald-100">
+                    <Button 
+                      size="sm" 
+                      onClick={() => handleEdit(m.test_plan_id, "/registro")} 
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 shadow-lg shadow-emerald-100"
+                      aria-label={`Iniciar ejecución para ${m.product_name}`}
+                    >
                       <ArrowRight size={14} aria-hidden="true" />
                       INICIAR
                     </Button>
