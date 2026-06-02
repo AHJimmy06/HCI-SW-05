@@ -31,6 +31,15 @@ import { Badge } from "@/components/ui/badge";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+
 export function SprintBacklogPage() {
   const { testPlanId } = useParams<{ testPlanId: string }>();
   const navigate = useNavigate();
@@ -43,6 +52,7 @@ export function SprintBacklogPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<"stories" | "tasks">("stories");
   const [error, setError] = useState<string | null>(null);
+  const [storyToDelete, setStoryToDelete] = useState<string | null>(null);
 
   const handleGenerate = useCallback(async (targetPlan: FullTestPlan) => {
     setIsGenerating(true);
@@ -231,7 +241,7 @@ export function SprintBacklogPage() {
         theme: 'striped'
       });
 
-      // @ts-ignore
+      // @ts-expect-error - lastAutoTable is added by jspdf-autotable
       currentY = doc.lastAutoTable.finalY + 15;
     });
 
@@ -251,7 +261,7 @@ export function SprintBacklogPage() {
     }
   };
 
-  const updateStory = (id: string, field: keyof BacklogUserStory, value: any) => {
+  const updateStory = (id: string, field: keyof BacklogUserStory, value: string | string[] | "Alta" | "Media" | "Baja" | "feature" | "bug" | "chore" | BacklogTask[]) => {
     if (!backlog) return;
     const newStories = backlog.historias_usuario.map(s => 
       s.id === id ? { ...s, [field]: value } as BacklogUserStory : s
@@ -259,7 +269,7 @@ export function SprintBacklogPage() {
     setBacklog({ ...backlog, historias_usuario: newStories });
   };
 
-  const updateNestedTask = (storyId: string, taskId: string, field: keyof BacklogTask, value: any) => {
+  const updateNestedTask = (storyId: string, taskId: string, field: keyof BacklogTask, value: string | number) => {
     if (!backlog) return;
     const newStories = backlog.historias_usuario.map(s => {
       if (s.id === storyId) {
@@ -298,6 +308,7 @@ export function SprintBacklogPage() {
       ...backlog,
       historias_usuario: backlog.historias_usuario.filter(s => s.id !== id)
     });
+    setStoryToDelete(null);
   };
 
   const handleAddNestedTask = (storyId: string) => {
@@ -359,7 +370,7 @@ export function SprintBacklogPage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50 gap-4">
+      <div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50 gap-4" role="status" aria-live="polite">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
         <p className="text-sm font-bold text-slate-500 animate-pulse uppercase tracking-widest">Cargando Laboratorio de IA...</p>
       </div>
@@ -368,7 +379,7 @@ export function SprintBacklogPage() {
 
   if (error && !backlog) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-slate-50">
+      <div className="flex h-screen w-full items-center justify-center bg-slate-50" role="alert">
         <div className="text-center max-w-md p-8 bg-white rounded-3xl border-2 border-slate-200 shadow-xl">
           <AlertTriangle className="mx-auto h-12 w-12 text-amber-500 mb-4" />
           <h2 className="text-xl font-bold text-slate-900 mb-2">Ops, algo salió mal</h2>
@@ -383,11 +394,44 @@ export function SprintBacklogPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
+      {/* Diálogo de Confirmación (Heurística: Prevención de Errores) */}
+      <Dialog open={!!storyToDelete} onOpenChange={(open) => !open && setStoryToDelete(null)}>
+        <DialogContent className="rounded-3xl border-2 border-red-100 shadow-2xl">
+          <DialogHeader>
+            <div className="h-12 w-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center mb-4">
+              <AlertTriangle size={24} />
+            </div>
+            <DialogTitle className="text-xl font-bold text-slate-900">¿Eliminar esta historia?</DialogTitle>
+            <DialogDescription className="text-slate-600">
+              Esta acción eliminará permanentemente la historia de usuario y todas sus tareas técnicas asociadas. Esta acción no se puede deshacer.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4 gap-2">
+            <Button variant="outline" onClick={() => setStoryToDelete(null)} className="rounded-xl font-bold border-slate-200">
+              Cancelar
+            </Button>
+            <Button 
+              variant="destructive" 
+              onClick={() => storyToDelete && handleRemoveStory(storyToDelete)}
+              className="rounded-xl font-bold bg-red-600 hover:bg-red-700"
+            >
+              Eliminar Permanentemente
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Top Header */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200/60 px-6 py-4">
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200/60 px-6 py-4" role="banner">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="rounded-full">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => navigate(-1)} 
+              className="rounded-full"
+              aria-label="Regresar a la página anterior"
+            >
               <ArrowLeft size={20} />
             </Button>
             <div>
@@ -400,7 +444,7 @@ export function SprintBacklogPage() {
               </div>
               <h1 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                 Laboratorio de Historias y Tareas
-                {isSaving && <Loader2 size={16} className="animate-spin text-slate-400" />}
+                {isSaving && <Loader2 size={16} className="animate-spin text-slate-400" aria-label="Guardando cambios..." />}
               </h1>
             </div>
           </div>
@@ -411,6 +455,7 @@ export function SprintBacklogPage() {
               onClick={() => handleGenerate(plan!)}
               disabled={isGenerating}
               className="rounded-xl border-2 border-slate-200 font-bold"
+              aria-label="Regenerar el backlog usando IA"
             >
               <Sparkles size={16} className={isGenerating ? "animate-spin text-primary mr-2" : "text-primary mr-2"} />
               Regenerar
@@ -419,6 +464,7 @@ export function SprintBacklogPage() {
               onClick={handleSave}
               disabled={isSaving || isGenerating}
               className="rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold"
+              aria-label="Guardar todos los cambios en el backlog"
             >
               {isSaving ? <Loader2 size={16} className="animate-spin mr-2" /> : <Save size={16} className="mr-2" />}
               Guardar Cambios
@@ -427,15 +473,16 @@ export function SprintBacklogPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-8" role="main">
         {/* Sidebar */}
-        <aside className="lg:col-span-1">
+        <aside className="lg:col-span-1" aria-label="Configuración del Sprint">
           <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm sticky top-24 space-y-5">
             <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Configuración</h3>
             
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600">Nombre del Sprint</label>
+              <label htmlFor="sprint-name" className="text-xs font-bold text-slate-600">Nombre del Sprint</label>
               <Input 
+                id="sprint-name"
                 value={backlog?.sprint_nombre || ""} 
                 onChange={(e) => setBacklog(b => b ? { ...b, sprint_nombre: e.target.value } : null)}
                 className="rounded-xl border-slate-200 font-bold"
@@ -443,8 +490,9 @@ export function SprintBacklogPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600">Objetivo</label>
+              <label htmlFor="sprint-objective" className="text-xs font-bold text-slate-600">Objetivo</label>
               <textarea 
+                id="sprint-objective"
                 rows={4}
                 value={backlog?.objetivo_sprint || ""} 
                 onChange={(e) => setBacklog(b => b ? { ...b, objetivo_sprint: e.target.value } : null)}
@@ -453,8 +501,9 @@ export function SprintBacklogPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600">Duración (días)</label>
+              <label htmlFor="sprint-duration" className="text-xs font-bold text-slate-600">Duración (días)</label>
               <Input 
+                id="sprint-duration"
                 type="number"
                 value={backlog?.duracion_sprint_dias || 14} 
                 onChange={(e) => setBacklog(b => b ? { ...b, duracion_sprint_dias: parseInt(e.target.value) || 0 } : null)}
@@ -463,8 +512,9 @@ export function SprintBacklogPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600">Notas de Organización</label>
+              <label htmlFor="org-notes" className="text-xs font-bold text-slate-600">Notas de Organización</label>
               <textarea 
+                id="org-notes"
                 rows={4}
                 value={backlog?.notas_organizacion || ""} 
                 onChange={(e) => setBacklog(b => b ? { ...b, notas_organizacion: e.target.value } : null)}
@@ -473,39 +523,58 @@ export function SprintBacklogPage() {
               />
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
-              <Button variant="ghost" onClick={handleExportMarkdown} className="justify-start gap-2 text-slate-500 hover:text-primary font-bold">
+            <nav className="pt-4 border-t border-slate-100 flex flex-col gap-2" aria-label="Acciones de exportación">
+              <Button 
+                variant="ghost" 
+                onClick={handleExportMarkdown} 
+                className="justify-start gap-2 text-slate-500 hover:text-primary font-bold"
+                aria-label="Exportar backlog como archivo Markdown"
+              >
                 <FileText size={16} /> Exportar Markdown
               </Button>
-              <Button variant="ghost" onClick={handleExportPDF} className="justify-start gap-2 text-slate-500 hover:text-primary font-bold">
+              <Button 
+                variant="ghost" 
+                onClick={handleExportPDF} 
+                className="justify-start gap-2 text-slate-500 hover:text-primary font-bold"
+                aria-label="Exportar backlog como documento PDF"
+              >
                 <Zap size={16} className="text-amber-500" /> Exportar PDF
               </Button>
-              <Button variant="ghost" onClick={() => navigate(-1)} className="justify-start gap-2 text-slate-500 hover:text-primary font-bold">
+              <Button 
+                variant="ghost" 
+                onClick={() => navigate(-1)} 
+                className="justify-start gap-2 text-slate-500 hover:text-primary font-bold"
+                aria-label="Regresar al dashboard"
+              >
                 <LayoutDashboard size={16} /> Regresar
               </Button>
-            </div>
+            </nav>
           </div>
         </aside>
 
         {/* Editor Area */}
-        <section className="lg:col-span-3 space-y-6">
+        <section className="lg:col-span-3 space-y-6" aria-label="Editor de Historias de Usuario">
           {isGenerating ? (
-             <div className="h-[500px] flex flex-col items-center justify-center">
+             <div className="h-[500px] flex flex-col items-center justify-center" role="status">
                 <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
                 <p className="font-bold text-slate-400 uppercase tracking-widest">IA Generando Backlog Anidado...</p>
              </div>
           ) : backlog ? (
             <>
               {/* Tabs */}
-              <div className="flex items-center gap-1 bg-slate-200/50 p-1.5 rounded-2xl w-max border border-slate-200">
+              <div className="flex items-center gap-1 bg-slate-200/50 p-1.5 rounded-2xl w-max border border-slate-200" role="tablist">
                 <button
                   onClick={() => setActiveTab("stories")}
+                  role="tab"
+                  aria-selected={activeTab === "stories"}
                   className={`px-6 py-2.5 rounded-xl text-sm font-black transition-all flex items-center gap-2 ${activeTab === "stories" ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
                 >
                   <Ticket size={16} /> Historias de Usuario
                 </button>
                 <button
                   onClick={() => setActiveTab("tasks")}
+                  role="tab"
+                  aria-selected={activeTab === "tasks"}
                   className={`px-6 py-2.5 rounded-xl text-sm font-black transition-all flex items-center gap-2 ${activeTab === "tasks" ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
                 >
                   <Zap size={16} /> Vista Consolidada (Tareas)
@@ -515,7 +584,7 @@ export function SprintBacklogPage() {
               {activeTab === "stories" ? (
                 <div className="space-y-6">
                   {backlog.historias_usuario.map((story) => (
-                    <div key={story.id} className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-all">
+                    <article key={story.id} className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-all">
                       {/* Story Header */}
                       <div className="flex items-start justify-between gap-4 mb-6">
                         <div className="flex-1 space-y-2">
@@ -525,8 +594,15 @@ export function SprintBacklogPage() {
                                 value={story.titulo} 
                                 onChange={(e) => updateStory(story.id, "titulo", e.target.value)}
                                 className="border-none p-0 h-auto text-lg font-black text-slate-900 focus-visible:ring-0 flex-1"
+                                aria-label={`Título de la historia ${story.id}`}
                               />
-                              <Button variant="ghost" size="icon" onClick={() => handleRemoveStory(story.id)} className="text-slate-300 hover:text-red-500">
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                onClick={() => setStoryToDelete(story.id)} 
+                                className="text-slate-300 hover:text-red-500"
+                                aria-label={`Eliminar historia de usuario ${story.id}`}
+                              >
                                 <Trash2 size={16} />
                               </Button>
                            </div>
@@ -535,11 +611,12 @@ export function SprintBacklogPage() {
                              value={story.descripcion}
                              onChange={(e) => updateStory(story.id, "descripcion", e.target.value)}
                              className="w-full border-none bg-transparent p-0 text-sm font-medium text-slate-600 focus:outline-none resize-none"
+                             aria-label={`Descripción de la historia ${story.id}`}
                            />
                         </div>
                         <div className="flex flex-col items-end gap-2">
                            <Select value={story.prioridad} onValueChange={(val) => updateStory(story.id, "prioridad", val)}>
-                              <SelectTrigger className="h-8 w-24 rounded-full border-none font-bold text-[10px] uppercase bg-slate-50">
+                              <SelectTrigger className="h-8 w-24 rounded-full border-none font-bold text-[10px] uppercase bg-slate-50" aria-label="Seleccionar prioridad">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -561,7 +638,13 @@ export function SprintBacklogPage() {
                           <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
                             <CheckCircle2 size={12} className="text-emerald-500" /> Criterios de Aceptación
                           </h4>
-                          <Button variant="ghost" size="sm" onClick={() => handleAddAC(story.id)} className="h-6 text-[10px] font-bold text-primary">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => handleAddAC(story.id)} 
+                            className="h-6 text-[10px] font-bold text-primary"
+                            aria-label="Añadir nuevo criterio de aceptación"
+                          >
                             <Plus size={10} className="mr-1" /> Añadir AC
                           </Button>
                         </div>
@@ -576,8 +659,15 @@ export function SprintBacklogPage() {
                                     updateStory(story.id, "criterio_aceptacion", newAC);
                                  }}
                                  className="border-none bg-transparent h-6 text-xs font-medium text-slate-700 p-0 flex-1 focus-visible:ring-0"
+                                 aria-label={`Criterio de aceptación ${idx + 1}`}
                                />
-                               <Button variant="ghost" size="icon" onClick={() => handleRemoveAC(story.id, idx)} className="h-6 w-6 opacity-0 group-hover/ac:opacity-100 text-slate-300 hover:text-red-400">
+                               <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                onClick={() => handleRemoveAC(story.id, idx)} 
+                                className="h-6 w-6 opacity-0 group-hover/ac:opacity-100 text-slate-300 hover:text-red-400"
+                                aria-label="Eliminar este criterio de aceptación"
+                               >
                                   <Trash2 size={12} />
                                </Button>
                             </div>
@@ -591,7 +681,13 @@ export function SprintBacklogPage() {
                             <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
                                <Zap size={12} className="text-amber-500" /> Desglose Técnico (Tareas)
                             </h4>
-                            <Button size="sm" variant="outline" onClick={() => handleAddNestedTask(story.id)} className="h-7 text-[10px] font-bold bg-white">
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              onClick={() => handleAddNestedTask(story.id)} 
+                              className="h-7 text-[10px] font-bold bg-white"
+                              aria-label="Añadir nueva tarea técnica"
+                            >
                                <Plus size={12} className="mr-1" /> Nueva Tarea
                             </Button>
                          </div>
@@ -603,6 +699,7 @@ export function SprintBacklogPage() {
                                     value={task.descripcion}
                                     onChange={(e) => updateNestedTask(story.id, task.id, "descripcion", e.target.value)}
                                     className="border-none p-0 h-auto text-xs font-bold text-slate-800 flex-1 focus-visible:ring-0"
+                                    aria-label={`Descripción de la tarea ${task.id}`}
                                   />
                                   <div className="flex items-center gap-2">
                                      <Input 
@@ -610,9 +707,16 @@ export function SprintBacklogPage() {
                                        value={task.estimado_horas}
                                        onChange={(e) => updateNestedTask(story.id, task.id, "estimado_horas", parseInt(e.target.value) || 0)}
                                        className="w-12 h-7 text-[10px] font-bold text-center bg-slate-50 border-none rounded-md"
+                                       aria-label="Horas estimadas"
                                      />
-                                     <span className="text-[10px] font-bold text-slate-400">h</span>
-                                     <Button variant="ghost" size="icon" onClick={() => handleRemoveNestedTask(story.id, task.id)} className="h-7 w-7 opacity-0 group-hover/task:opacity-100 text-slate-300 hover:text-red-400">
+                                     <span className="text-[10px] font-bold text-slate-400" aria-hidden="true">h</span>
+                                     <Button 
+                                      variant="ghost" 
+                                      size="icon" 
+                                      onClick={() => handleRemoveNestedTask(story.id, task.id)} 
+                                      className="h-7 w-7 opacity-0 group-hover/task:opacity-100 text-slate-300 hover:text-red-400"
+                                      aria-label={`Eliminar tarea técnica ${task.id}`}
+                                     >
                                         <Trash2 size={12} />
                                      </Button>
                                   </div>
@@ -620,10 +724,15 @@ export function SprintBacklogPage() {
                             ))}
                          </div>
                       </div>
-                    </div>
+                    </article>
                   ))}
-                  <Button variant="outline" onClick={handleAddStory} className="w-full h-20 border-2 border-dashed border-slate-200 rounded-3xl hover:border-primary/20 text-slate-400 hover:text-primary font-bold uppercase tracking-widest gap-2">
-                    <Plus /> Añadir Historia de Usuario
+                  <Button 
+                    variant="outline" 
+                    onClick={handleAddStory} 
+                    className="w-full h-20 border-2 border-dashed border-slate-200 rounded-3xl hover:border-primary/20 text-slate-400 hover:text-primary font-bold uppercase tracking-widest gap-2"
+                    aria-label="Añadir una nueva historia de usuario al backlog"
+                  >
+                    <Plus aria-hidden="true" /> Añadir Historia de Usuario
                   </Button>
                 </div>
               ) : (
@@ -635,9 +744,9 @@ export function SprintBacklogPage() {
                       <h2 className="text-xl font-black text-slate-900">Vista de Consolidado Técnico</h2>
                       <p className="text-slate-500 text-sm max-w-md mx-auto">Aquí ves todas las tareas desglosadas por la IA para este sprint. La edición se realiza desde cada Historia de Usuario.</p>
                    </div>
-                   <div className="grid grid-cols-1 gap-4 text-left">
+                   <div className="grid grid-cols-1 gap-4 text-left" role="list" aria-label="Lista consolidada de tareas">
                       {consolidatedTasks.map((task) => (
-                         <div key={task.id} className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100 group">
+                         <div key={task.id} className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100 group" role="listitem">
                             <div className="flex items-center gap-4">
                                <Badge className="bg-slate-200 text-slate-600 border-none">{task.id}</Badge>
                                <div>
@@ -662,7 +771,7 @@ export function SprintBacklogPage() {
         </section>
       </main>
 
-      <footer className="py-8 border-t border-slate-200/60 bg-white flex items-center justify-center">
+      <footer className="py-8 border-t border-slate-200/60 bg-white flex items-center justify-center" role="contentinfo">
         <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">Laboratorio de Inteligencia de Diseño IHC</p>
       </footer>
     </div>
