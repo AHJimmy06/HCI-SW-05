@@ -52,10 +52,10 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Header */}
-      <header className="px-6 py-6 border-b border-slate-200/60 bg-white/80 backdrop-blur-md">
+      <header className="px-6 py-6 border-b border-slate-200/60 bg-white/80 backdrop-blur-md" role="banner">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
+            <div className="h-10 w-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20" aria-hidden="true">
               <LayoutDashboard className="text-white" size={22} />
             </div>
             <div>
@@ -66,31 +66,32 @@ export function LandingPage() {
           <Button 
             onClick={() => navigate("/login")}
             className="bg-primary hover:bg-primary/90 text-white font-bold px-6 py-5 rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95"
+            aria-label="Acceder al sistema de auditoría"
           >
             Iniciar Sesión
-            <ArrowRight size={18} />
+            <ArrowRight size={18} aria-hidden="true" />
           </Button>
         </div>
       </header>
 
       {/* Hero Section */}
-      <main className="flex-1">
-        <section className="relative overflow-hidden">
+      <main className="flex-1" role="main">
+        <section className="relative overflow-hidden" aria-labelledby="hero-title">
           {/* Background Decorative Elements */}
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-accent/30 to-primary/20" />
-          <div className="absolute -top-32 -left-32 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-          <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-accent/30 to-primary/20" aria-hidden="true" />
+          <div className="absolute -top-32 -left-32 w-96 h-96 bg-primary/5 rounded-full blur-3xl" aria-hidden="true" />
+          <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-accent/5 rounded-full blur-3xl" aria-hidden="true" />
           
           <div className="relative max-w-7xl mx-auto px-6 py-24 md:py-32">
             <div className="grid lg:grid-cols-2 gap-16 items-center">
               {/* Left: Content */}
               <div className="space-y-8">
-                <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full border border-primary/20">
-                  <BookOpen size={16} />
+                <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full border border-primary/20" role="status">
+                  <BookOpen size={16} aria-hidden="true" />
                   <span className="text-xs font-bold uppercase tracking-widest">Metodología IHC</span>
                 </div>
                 
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.1]">
+                <h1 id="hero-title" className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.1]">
                   Evaluaciones de <br />
                   <span className="text-primary">usabilidad</span> guiadas <br />
                   por datos
@@ -106,12 +107,13 @@ export function LandingPage() {
                     onClick={() => navigate("/login")}
                     size="lg"
                     className="bg-primary hover:bg-primary/90 text-white font-bold px-8 py-7 rounded-2xl text-lg shadow-xl shadow-primary/20 transition-all active:scale-95 group"
+                    aria-label="Comenzar a usar la plataforma gratis"
                   >
                     Comenzar Ahora
-                    <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                   </Button>
-                  <div className="flex items-center gap-3 px-6 py-4 bg-slate-100 rounded-2xl border border-slate-200">
-                    <div className="h-10 w-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                  <div className="flex items-center gap-3 px-6 py-4 bg-slate-100 rounded-2xl border border-slate-200" role="complementary" aria-label="Seguridad de la información">
+                    <div className="h-10 w-10 bg-emerald-100 rounded-full flex items-center justify-center" aria-hidden="true">
                       <ShieldCheck size={20} className="text-emerald-600" />
                     </div>
                     <div>
@@ -123,7 +125,7 @@ export function LandingPage() {
               </div>
 
               {/* Right: Visual */}
-              <div className="relative hidden lg:block">
+              <div className="relative hidden lg:block" aria-hidden="true">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-accent/10 rounded-3xl transform rotate-3" />
                 <div className="relative bg-white rounded-3xl border border-slate-200 shadow-2xl p-8 space-y-6">
                   {/* Mock Dashboard Preview */}
@@ -169,10 +171,10 @@ export function LandingPage() {
         </section>
 
         {/* Features Section */}
-        <section className="bg-white border-y border-slate-200/60 py-20">
+        <section className="bg-white border-y border-slate-200/60 py-20" aria-labelledby="features-title">
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-4">
+              <h2 id="features-title" className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-4">
                 Todo lo que necesitás para tu investigación
               </h2>
               <p className="text-lg text-slate-600 font-medium max-w-2xl mx-auto">
@@ -183,35 +185,35 @@ export function LandingPage() {
             
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {features.map((feature, index) => (
-                <div 
+                <article 
                   key={index}
                   className="group p-6 bg-slate-50 rounded-2xl border border-slate-200 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300"
                 >
-                  <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                  <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300" aria-hidden="true">
                     <feature.icon size={24} className="text-primary" />
                   </div>
                   <h3 className="text-lg font-bold text-slate-900 mb-2">{feature.title}</h3>
                   <p className="text-sm text-slate-600 font-medium leading-relaxed">{feature.description}</p>
-                </div>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
         {/* CTA Section */}
-        <section className="py-24">
+        <section className="py-24" aria-labelledby="cta-title">
           <div className="max-w-7xl mx-auto px-6">
             <div className="relative bg-slate-900 rounded-3xl overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-primary" />
-              <div className="absolute -top-20 -right-20 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
-              <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-accent/20 rounded-full blur-3xl" />
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-primary" aria-hidden="true" />
+              <div className="absolute -top-20 -right-20 w-64 h-64 bg-primary/20 rounded-full blur-3xl" aria-hidden="true" />
+              <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-accent/20 rounded-full blur-3xl" aria-hidden="true" />
               
               <div className="relative p-12 md:p-16 text-center">
-                <div className="inline-flex items-center gap-2 bg-white/10 text-white/80 px-4 py-2 rounded-full mb-6">
-                  <Gem size={16} />
+                <div className="inline-flex items-center gap-2 bg-white/10 text-white/80 px-4 py-2 rounded-full mb-6" role="status">
+                  <Gem size={16} aria-hidden="true" />
                   <span className="text-xs font-bold uppercase tracking-widest">Plataforma IHC</span>
                 </div>
-                <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight mb-4">
+                <h2 id="cta-title" className="text-3xl md:text-4xl font-black text-white tracking-tight mb-4">
                   Preparado para comenzar?
                 </h2>
                 <p className="text-lg text-slate-300 font-medium max-w-xl mx-auto mb-8">
@@ -221,9 +223,10 @@ export function LandingPage() {
                   onClick={() => navigate("/login")}
                   size="lg"
                   className="bg-white text-slate-900 hover:bg-slate-100 font-bold px-10 py-7 rounded-2xl text-lg shadow-xl transition-all active:scale-95"
+                  aria-label="Registrarse ahora gratis"
                 >
                   Comenzar Ahora
-                  <ArrowRight size={20} />
+                  <ArrowRight size={20} aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -232,22 +235,22 @@ export function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200/60 bg-white/80 backdrop-blur-md">
+      <footer className="border-t border-slate-200/60 bg-white/80 backdrop-blur-md" role="contentinfo">
         <div className="max-w-7xl mx-auto px-6 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 bg-primary/10 rounded-lg flex items-center justify-center">
+              <div className="h-8 w-8 bg-primary/10 rounded-lg flex items-center justify-center" aria-hidden="true">
                 <LayoutDashboard size={16} className="text-primary" />
               </div>
               <span className="text-sm font-semibold text-slate-600">Usability Dashboard</span>
             </div>
             <div className="flex items-center gap-6 text-sm font-medium text-slate-500">
-              <span>Plataforma de evaluación heurística IHC</span>
-              <span className="hidden md:inline">•</span>
-              <span>Estándares ISO 9241-11</span>
+              <p>Plataforma de evaluación heurística IHC</p>
+              <span className="hidden md:inline" aria-hidden="true">•</span>
+              <p>Estándares ISO 9241-11</p>
             </div>
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
-              <ShieldCheck size={14} />
+              <ShieldCheck size={14} aria-hidden="true" />
               <span>Datos protegidos</span>
             </div>
           </div>
