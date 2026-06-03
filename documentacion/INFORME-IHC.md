@@ -35,7 +35,19 @@ La plataforma ha sido refactorizada para cumplir con el nivel de conformidad AA:
 > **Accesibilidad en Acción:** Inspección de elementos mostrando la estructura semántica y atributos ARIA.
 > ![Accesibilidad ARIA](./screenshots/accessibility_aria.png)
 
-## 4. Evaluación Heurística (Jakob Nielsen)
+## 4. Historias de Usuario y Sprint Backlog (UCD)
+Siguiendo el enfoque de **Diseño Centrado en el Usuario (UCD)**, el refinamiento de la plataforma se estructuró en base a necesidades reales de los investigadores:
+
+### Historias de Usuario Destacadas
+- **US1 (Accesibilidad):** Como usuario con tecnologías asistivas, quiero landmarks semánticos para navegar sin barreras.
+- **US2 (Prevención de Errores):** Como investigador, quiero confirmaciones en acciones destructivas para no perder datos.
+- **US3 (Visibilidad):** Como usuario, quiero indicadores de carga para saber que mi acción se está procesando.
+
+> [!NOTE]
+> El detalle completo de la planificación técnica se encuentra en el archivo:
+> **[Ver Sprint Backlog de IHC](./SPRINT-BACKLOG-IHC.md)**
+
+## 5. Evaluación Heurística (Jakob Nielsen)
 Se aplicaron las 10 heurísticas de Nielsen de manera transversal:
 
 1. **Visibilidad del estado del sistema:** Uso sistemático de `role="status"` y esqueletos de carga. Indicador de auto-guardado en tiempo real.
@@ -53,14 +65,14 @@ Se aplicaron las 10 heurísticas de Nielsen de manera transversal:
 > **Prevención de Errores:** Diálogo de confirmación IHC-compliant antes de realizar cambios irreversibles.
 > ![Prevención Errores](./screenshots/error_prevention.png)
 
-## 5. Prototipo de Alta Fidelidad
+## 6. Prototipo de Alta Fidelidad
 El sistema actual funciona como un prototipo funcional de alta fidelidad, permitiendo la edición en tiempo real de planes de test y la generación asistida por IA de backlogs de mejora.
 
 > [!TIP]
 > **Entorno de Diseño:** Vista del planificador de tareas con retroalimentación IHC.
 > ![Interactive Prototype](./screenshots/interactive_prototype.png)
 
-## 6. Conclusiones y Validación Final
+## 7. Conclusiones y Validación Final
 El refinamiento masivo realizado mediante **SDD (Spec-Driven Development)** ha permitido que la plataforma no solo cumpla con los requisitos técnicos, sino que se convierta en una herramienta ejemplar para la enseñanza y práctica de la disciplina IHC.
 
 ---
