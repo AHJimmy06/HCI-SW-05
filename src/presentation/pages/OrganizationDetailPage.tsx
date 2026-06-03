@@ -228,18 +228,19 @@ export function OrganizationDetailPage() {
   if (!organization) return null;
 
   return (
-    <div className="flex flex-col min-h-full">
-      <header className="px-6 py-8 border-b border-surface-100 bg-slate-50">
+    <div className="flex flex-col min-h-full" role="main">
+      <header className="px-6 py-8 border-b border-surface-100 bg-slate-50" role="banner">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex-1">
             <button
               onClick={() => navigate("/dashboard/organizations")}
-              className="flex items-center gap-2 text-slate-600 hover:text-primary transition-colors mb-2 font-medium"
+              className="flex items-center gap-2 text-slate-600 hover:text-primary transition-colors mb-2 font-medium focus:outline-none focus:underline"
+              aria-label="Volver a la lista de mis organizaciones"
             >
-              <ArrowLeft size={18} /> Volver a organizaciones
+              <ArrowLeft size={18} aria-hidden="true" /> Volver a organizaciones
             </button>
             <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-              <Building2 className="text-primary" size={28} />
+              <Building2 className="text-primary" size={28} aria-hidden="true" />
               {organization.name}
             </h1>
             <p className="mt-1 text-slate-700 max-w-2xl font-medium">
@@ -248,8 +249,8 @@ export function OrganizationDetailPage() {
           </div>
           {!isMember && !isAdmin && (
             hasPendingRequest ? (
-              <Badge variant="secondary" className="flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-                <Clock size={16} />
+              <Badge variant="secondary" className="flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-amber-100 text-amber-800 border border-amber-200" role="status">
+                <Clock size={16} aria-hidden="true" />
                 Solicitud pendiente
               </Badge>
             ) : (
@@ -257,8 +258,9 @@ export function OrganizationDetailPage() {
                 onClick={handleRequestJoin}
                 disabled={requesting}
                 className="bg-primary hover:bg-primary/90 text-white font-semibold px-6 py-6 rounded-2xl shadow-lg shadow-primary/20 transition-all flex items-center gap-3"
+                aria-label={`Solicitar unirme a la organización ${organization.name}`}
               >
-                {requesting ? <Loader2 className="animate-spin" size={18} /> : <ArrowRight size={18} />}
+                {requesting ? <Loader2 className="animate-spin" size={18} aria-label="Procesando..." /> : <ArrowRight size={18} aria-hidden="true" />}
                 Solicitar pertenecer
               </Button>
             )
@@ -266,86 +268,98 @@ export function OrganizationDetailPage() {
         </div>
       </header>
 
-      <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 w-fit m-6">
+      <nav className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 w-fit m-6" role="tablist" aria-label="Secciones de la organización">
         <button
           onClick={() => setActiveTab("projects")}
+          role="tab"
+          aria-selected={activeTab === "projects"}
+          aria-controls="projects-panel"
           className={`px-6 py-3 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${activeTab === "projects" ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
         >
-          <FolderKanban size={16} />
+          <FolderKanban size={16} aria-hidden="true" />
           Proyectos
-          <span className={`ml-1 px-2 py-0.5 rounded-full text-[10px] ${activeTab === "projects" ? "bg-primary text-white" : "bg-slate-200 text-slate-500"}`}>
+          <span className={`ml-1 px-2 py-0.5 rounded-full text-[10px] ${activeTab === "projects" ? "bg-primary text-white" : "bg-slate-200 text-slate-500"}`} aria-hidden="true">
             {projects.length}
           </span>
         </button>
         <button
           onClick={() => setActiveTab("members")}
+          role="tab"
+          aria-selected={activeTab === "members"}
+          aria-controls="members-panel"
           className={`px-6 py-3 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${activeTab === "members" ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
         >
-          <Users size={16} />
+          <Users size={16} aria-hidden="true" />
           Miembros
-          <span className={`ml-1 px-2 py-0.5 rounded-full text-[10px] ${activeTab === "members" ? "bg-primary text-white" : "bg-slate-200 text-slate-500"}`}>
+          <span className={`ml-1 px-2 py-0.5 rounded-full text-[10px] ${activeTab === "members" ? "bg-primary text-white" : "bg-slate-200 text-slate-500"}`} aria-hidden="true">
             {members.length}
           </span>
         </button>
         {isAdmin && (
           <button
             onClick={() => setActiveTab("requests")}
+            role="tab"
+            aria-selected={activeTab === "requests"}
+            aria-controls="requests-panel"
             className={`px-6 py-3 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${activeTab === "requests" ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
           >
-            <Users size={16} />
+            <Users size={16} aria-hidden="true" />
             Solicitudes
-            <span className={`ml-1 px-2 py-0.5 rounded-full text-[10px] ${activeTab === "requests" ? "bg-primary text-white" : "bg-slate-200 text-slate-500"}`}>
+            <span className={`ml-1 px-2 py-0.5 rounded-full text-[10px] ${activeTab === "requests" ? "bg-primary text-white" : "bg-slate-200 text-slate-500"}`} aria-hidden="true">
               {requests.length}
             </span>
           </button>
         )}
-      </div>
+      </nav>
 
       <div className="p-6">
         {activeTab === "projects" && (
-          <div className="space-y-6">
+          <section id="projects-panel" role="tabpanel" aria-labelledby="projects-tab" className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-slate-800">Proyectos de la organización</h2>
                 <p className="text-sm text-slate-600 font-medium mt-0.5">Gestiona los proyectos y accede a sus tests de usabilidad</p>
               </div>
               <div className="flex items-center gap-3">
-                <Badge variant="outline" className="px-3 py-1">{projects.length} proyecto{projects.length !== 1 ? "s" : ""}</Badge>
+                <Badge variant="outline" className="px-3 py-1" aria-hidden="true">{projects.length} proyecto{projects.length !== 1 ? "s" : ""}</Badge>
                 {isAdmin && (
                   <Button
                     onClick={() => setShowCreateProject(true)}
                     className="bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl flex items-center gap-2"
+                    aria-label="Crear un nuevo proyecto"
                   >
-                    <Plus size={18} /> Nuevo proyecto
+                    <Plus size={18} aria-hidden="true" /> Nuevo proyecto
                   </Button>
                 )}
               </div>
             </div>
             {projects.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-slate-300 rounded-2xl bg-white">
-                <FolderKanban className="text-slate-400 mb-4" size={40} />
+              <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-slate-300 rounded-2xl bg-white" role="status">
+                <FolderKanban className="text-slate-400 mb-4" size={40} aria-hidden="true" />
                 <h2 className="text-lg font-semibold text-slate-900">No hay proyectos aún</h2>
                 {isAdmin && <p className="text-slate-700 font-medium mt-1">Crea el primer proyecto para esta organización.</p>}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" role="list">
                 {projects.map((proj) => (
                   <button
                     key={proj.id}
                     onClick={() => navigate(`/dashboard/projects/${proj.id}`)}
-                    className="border p-5 rounded-2xl bg-white shadow-sm hover:shadow-md hover:border-primary/30 transition-all text-left group"
+                    className="border p-5 rounded-2xl bg-white shadow-sm hover:shadow-md hover:border-primary/30 transition-all text-left group focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    role="listitem"
+                    aria-labelledby={`proj-name-${proj.id}`}
                   >
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors">
+                      <div className="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors" aria-hidden="true">
                         <FolderKanban size={20} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-slate-900 text-lg truncate">{proj.name}</h3>
+                        <h3 id={`proj-name-${proj.id}`} className="font-bold text-slate-900 text-lg truncate">{proj.name}</h3>
                         <p className="text-xs text-slate-500 mt-0.5">
                           Creado {new Date(proj.created_at).toLocaleDateString()}
                         </p>
                       </div>
-                      <ArrowRight size={18} className="text-slate-400 group-hover:text-primary transition-colors shrink-0" />
+                      <ArrowRight size={18} className="text-slate-400 group-hover:text-primary transition-colors shrink-0" aria-hidden="true" />
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="text-xs">
@@ -356,26 +370,27 @@ export function OrganizationDetailPage() {
                 ))}
               </div>
             )}
-          </div>
+          </section>
         )}
 
         {activeTab === "members" && (
-          <div className="space-y-6">
+          <section id="members-panel" role="tabpanel" aria-labelledby="members-tab" className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-slate-800">Miembros de la organización</h2>
                 <p className="text-sm text-slate-600 font-medium mt-0.5">Invita nuevos miembros o gestiona los existentes</p>
               </div>
-              <Badge variant="outline" className="px-3 py-1">{members.length} miembro{members.length !== 1 ? "s" : ""}</Badge>
+              <Badge variant="outline" className="px-3 py-1" aria-hidden="true">{members.length} miembro{members.length !== 1 ? "s" : ""}</Badge>
             </div>
             {isAdmin && (
               <div className="flex items-center gap-3">
                 <div className="relative flex-1 max-w-sm">
-                  <label className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 block">
+                  <label htmlFor="member-search" className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 block">
                     Buscar usuario
                   </label>
                   <div className="relative">
                     <input
+                      id="member-search"
                       type="email"
                       placeholder="Escribí para buscar..."
                       value={assignEmail}
@@ -394,15 +409,17 @@ export function OrganizationDetailPage() {
                         setTimeout(() => setShowUserPicker(false), 150);
                       }}
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                      aria-haspopup="listbox"
+                      aria-expanded={showUserPicker}
                     />
                     {showUserPicker && (
-                      <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto">
+                      <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto" role="listbox">
                         {userLoading && userProfiles.length === 0 ? (
-                          <div className="flex justify-center py-6">
-                            <Loader2 className="animate-spin text-primary" size={20} />
+                          <div className="flex justify-center py-6" role="status">
+                            <Loader2 className="animate-spin text-primary" size={20} aria-label="Buscando usuarios..." />
                           </div>
                         ) : userProfiles.length === 0 ? (
-                          <div className="px-4 py-3 text-sm text-slate-500">No hay usuarios registrados</div>
+                          <div className="px-4 py-3 text-sm text-slate-500" role="option">No hay usuarios registrados</div>
                         ) : (
                           userProfiles.map((u) => (
                             <button
@@ -412,8 +429,10 @@ export function OrganizationDetailPage() {
                                 setShowUserPicker(false);
                               }}
                               className="w-full px-4 py-3 text-left hover:bg-primary/5 flex items-center gap-3 border-b border-slate-50 last:border-0 transition-colors"
+                              role="option"
+                              aria-selected={assignEmail === u.email}
                             >
-                              <div className="h-8 w-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 text-sm font-bold shrink-0">
+                              <div className="h-8 w-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 text-sm font-bold shrink-0" aria-hidden="true">
                                 {u.email.charAt(0).toUpperCase()}
                               </div>
                               <div className="min-w-0">
@@ -426,8 +445,8 @@ export function OrganizationDetailPage() {
                           ))
                         )}
                         {userLoading && userProfiles.length > 0 && (
-                          <div className="flex justify-center py-3">
-                            <Loader2 className="animate-spin text-primary" size={16} />
+                          <div className="flex justify-center py-3" role="status">
+                            <Loader2 className="animate-spin text-primary" size={16} aria-label="Cargando más..." />
                           </div>
                         )}
                         {userHasMore && userProfiles.length > 0 && (
@@ -438,13 +457,8 @@ export function OrganizationDetailPage() {
                             }}
                             className="w-full px-4 py-3 text-center text-xs font-bold text-primary hover:bg-primary/5 border-t border-slate-100 transition-colors"
                           >
-                            {userLoading ? "Cargando..." : "Ver más usuarios"}
+                            Ver más usuarios
                           </button>
-                        )}
-                        {!userHasMore && userProfiles.length > 0 && (
-                          <div className="px-4 py-2 text-[10px] text-slate-400 text-center border-t border-slate-100">
-                            Fin de los resultados
-                          </div>
                         )}
                       </div>
                     )}
@@ -457,19 +471,20 @@ export function OrganizationDetailPage() {
                   }}
                   disabled={assigning || !assignEmail.trim()}
                   className="bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl mt-6"
+                  aria-label="Asignar usuario seleccionado a la organización"
                 >
-                  {assigning ? <Loader2 className="animate-spin" size={16} /> : <UserPlus size={16} />}
+                  {assigning ? <Loader2 className="animate-spin" size={16} aria-label="Asignando..." /> : <UserPlus size={16} aria-hidden="true" />}
                   Asignar
                 </Button>
               </div>
             )}
-            <div className="border rounded-2xl bg-white overflow-hidden">
-              <table className="w-full">
+            <div className="border rounded-2xl bg-white overflow-hidden shadow-sm">
+              <table className="w-full text-left border-collapse">
                 <thead className="bg-slate-50 border-b border-slate-200">
                   <tr>
-                    <th className="text-left px-6 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Email</th>
-                    <th className="text-left px-6 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Rol</th>
-                    <th className="text-left px-6 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Fecha de ingreso</th>
+                    <th scope="col" className="px-6 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Email</th>
+                    <th scope="col" className="px-6 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Rol</th>
+                    <th scope="col" className="px-6 py-4 text-xs font-bold text-slate-600 uppercase tracking-wider">Fecha de ingreso</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -477,7 +492,7 @@ export function OrganizationDetailPage() {
                     <tr key={member.id}>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="h-8 w-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 text-sm font-bold">
+                          <div className="h-8 w-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 text-sm font-bold" aria-hidden="true">
                             {(memberProfiles[member.user_id]?.email || member.user_id).charAt(0).toUpperCase()}
                           </div>
                           <p className="font-medium text-slate-900">{memberProfiles[member.user_id]?.email || member.user_id}</p>
@@ -486,7 +501,7 @@ export function OrganizationDetailPage() {
                       <td className="px-6 py-4">
                         {member.role === "admin" ? (
                           <Badge variant="secondary" className="flex items-center gap-1 w-fit">
-                            <Crown size={12} /> Admin
+                            <Crown size={12} aria-hidden="true" /> Admin
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="w-fit">Miembro</Badge>
@@ -500,65 +515,74 @@ export function OrganizationDetailPage() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
         )}
 
         {activeTab === "requests" && isAdmin && (
-          <div className="space-y-4">
+          <section id="requests-panel" role="tabpanel" aria-labelledby="requests-tab" className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-slate-800">Solicitudes pendientes</h2>
                 <p className="text-sm text-slate-600 font-medium mt-0.5">Revisa y aprueba las solicitudes de nuevos miembros</p>
               </div>
-              <Badge variant="secondary" className="flex items-center gap-1 px-3 py-1">
+              <Badge variant="secondary" className="flex items-center gap-1 px-3 py-1" aria-hidden="true">
                 {requests.length} pendiente{requests.length !== 1 ? "s" : ""}
               </Badge>
             </div>
             {requests.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-slate-300 rounded-2xl bg-white">
-                <CheckCircle className="text-slate-400 mb-4" size={40} />
+              <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-slate-300 rounded-2xl bg-white" role="status">
+                <CheckCircle className="text-slate-400 mb-4" size={40} aria-hidden="true" />
                 <h2 className="text-lg font-semibold text-slate-900">No hay solicitudes pendientes</h2>
               </div>
             ) : (
-              requests.map((req) => (
-                <div key={req.id} className="border p-6 rounded-2xl bg-white shadow-sm flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 text-sm font-bold">
-                      {(memberProfiles[req.user_id]?.email || req.user_id).charAt(0).toUpperCase()}
+              <div className="grid grid-cols-1 gap-4" role="list">
+                {requests.map((req) => (
+                  <article key={req.id} className="border p-6 rounded-2xl bg-white shadow-sm flex items-center justify-between" role="listitem">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 text-sm font-bold" aria-hidden="true">
+                        {(memberProfiles[req.user_id]?.email || req.user_id).charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-900">{memberProfiles[req.user_id]?.email || req.user_id}</p>
+                        <p className="text-sm text-slate-600 font-medium">Solicitó unirse · {new Date(req.requested_at).toLocaleDateString()}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-bold text-slate-900">{memberProfiles[req.user_id]?.email || req.user_id}</p>
-                      <p className="text-sm text-slate-600 font-medium">Solicitó unirse · {new Date(req.requested_at).toLocaleDateString()}</p>
+                    <div className="flex gap-3">
+                      <Button
+                        onClick={() => handleApproveRequest(req.id)}
+                        className="bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl"
+                        aria-label={`Aprobar solicitud de ${memberProfiles[req.user_id]?.email || req.user_id}`}
+                      >
+                        <CheckCircle size={16} aria-hidden="true" /> Aprobar
+                      </Button>
+                      <Button
+                        onClick={() => handleRejectRequest(req.id)}
+                        variant="outline"
+                        className="border-red-200 text-red-700 hover:bg-red-50 font-semibold rounded-xl"
+                        aria-label={`Rechazar solicitud de ${memberProfiles[req.user_id]?.email || req.user_id}`}
+                      >
+                        <XCircle size={16} aria-hidden="true" /> Rechazar
+                      </Button>
                     </div>
-                  </div>
-                  <div className="flex gap-3">
-                    <Button
-                      onClick={() => handleApproveRequest(req.id)}
-                      className="bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl"
-                    >
-                      <CheckCircle size={16} /> Aprobar
-                    </Button>
-                    <Button
-                      onClick={() => handleRejectRequest(req.id)}
-                      variant="outline"
-                      className="border-red-200 text-red-700 hover:bg-red-50 font-semibold rounded-xl"
-                    >
-                      <XCircle size={16} /> Rechazar
-                    </Button>
-                  </div>
-                </div>
-              ))
+                  </article>
+                ))}
+              </div>
             )}
-          </div>
+          </section>
         )}
       </div>
 
       {/* Create Project Dialog */}
       {showCreateProject && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/90 p-4 animate-in fade-in duration-150">
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/90 p-4 animate-in fade-in duration-150"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-proj-title"
+        >
           <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="p-8">
-              <h3 className="text-xl font-semibold text-slate-900 mb-6">Crear nuevo proyecto</h3>
+              <h3 id="create-proj-title" className="text-xl font-semibold text-slate-900 mb-6">Crear nuevo proyecto</h3>
               <input
                 type="text"
                 placeholder="Nombre del proyecto"
@@ -567,6 +591,8 @@ export function OrganizationDetailPage() {
                 className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all mb-6"
                 onKeyDown={(e) => e.key === "Enter" && handleCreateProject()}
                 autoFocus
+                aria-label="Nombre del proyecto"
+                required
               />
               <div className="flex flex-col sm:flex-row gap-3">
                 <Button
@@ -574,6 +600,7 @@ export function OrganizationDetailPage() {
                   onClick={() => { setShowCreateProject(false); setNewProjectName(""); }}
                   disabled={creating}
                   className="flex-1 rounded-xl py-6 font-semibold border-slate-300 text-slate-700"
+                  aria-label="Cancelar creación"
                 >
                   Cancelar
                 </Button>
@@ -581,8 +608,9 @@ export function OrganizationDetailPage() {
                   onClick={handleCreateProject}
                   disabled={creating || !newProjectName.trim()}
                   className="flex-1 rounded-xl py-6 bg-primary hover:bg-primary/90 text-white font-semibold"
+                  aria-busy={creating}
                 >
-                  {creating ? <Loader2 className="animate-spin" size={18} /> : "Crear"}
+                  {creating ? <Loader2 className="animate-spin" size={18} aria-label="Creando..." /> : "Crear"}
                 </Button>
               </div>
             </div>
